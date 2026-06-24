@@ -1,0 +1,66 @@
+<mat-toolbar class="d-flex justify-content-between px-4 shadow-sm position-sticky top-0 z-3 bg-dark text-white">
+
+    <div class="d-flex align-items-center gap-4">
+        <a routerLink="/" class="text-white text-decoration-none d-flex align-items-center">
+            <mat-icon class="me-2 text-warning">restaurant_menu</mat-icon>
+            <span class="fs-5 fw-bold">FoodieExpress</span>
+        </a>
+
+        <nav class="d-none d-md-flex gap-2">
+            <button mat-button routerLink="/" routerLinkActive="text-warning" [routerLinkActiveOptions]="{exact: true}"
+                class="text-white">{{ 'NAV.HOME' | translate }}</button>
+            <button mat-button routerLink="/menu" routerLinkActive="text-warning" class="text-white">{{ 'NAV.MENU' |
+                translate }}</button>
+        </nav>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+
+        <button mat-icon-button (click)="toggleLanguage()" title="Toggle Language" class="text-white">
+            <mat-icon>language</mat-icon>
+        </button>
+
+        <button mat-icon-button routerLink="/cart" class="text-white me-2">
+            @if ((cartService.cart$ | async)?.Items?.length; as itemCount) {
+            <mat-icon [matBadge]="itemCount" matBadgeColor="accent">shopping_cart</mat-icon>
+            } @else {
+            <mat-icon>shopping_cart</mat-icon>
+            }
+        </button>
+
+        @if (authService.currentUser$ | async; as user) {
+        <button mat-button [matMenuTriggerFor]="userMenu" class="text-white">
+            <mat-icon class="me-1">account_circle</mat-icon>
+            {{ user.given_name || user.name || 'User' }}
+        </button>
+
+        <mat-menu #userMenu="matMenu">
+            @if (user.role === 'Administrator' || user['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] ===
+            'Administrator') {
+            <button mat-menu-item routerLink="/admin">
+                <mat-icon>dashboard</mat-icon> {{ 'NAV.DASHBOARD' | translate }}
+            </button>
+            <button mat-menu-item routerLink="/admin/orders">
+                <mat-icon>local_shipping</mat-icon> Manage Orders
+            </button>
+            <mat-divider></mat-divider>
+            }
+        
+            <button mat-menu-item routerLink="/profile">
+                <mat-icon>person</mat-icon> {{ 'NAV.PROFILE' | translate }}
+            </button>
+            <button mat-menu-item routerLink="/orders/my-orders">
+                <mat-icon>receipt_long</mat-icon> {{ 'NAV.ORDERS' | translate }}
+            </button>
+            <mat-divider></mat-divider>
+        
+            <button mat-menu-item (click)="logout()">
+                <mat-icon>exit_to_app</mat-icon> {{ 'NAV.LOGOUT' | translate }}
+            </button>
+        </mat-menu>
+        } @else {
+        <button mat-stroked-button routerLink="/auth/login" class="border-white text-white">{{ 'NAV.LOGIN' | translate
+            }}</button>
+        }
+    </div>
+</mat-toolbar>

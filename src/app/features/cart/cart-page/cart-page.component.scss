@@ -1,0 +1,30 @@
+.cart-img {
+    height: 80px;
+    width: 80px;
+    object-fit: cover;
+}
+
+.item-card {
+    border-radius: 12px;
+    transition: transform 0.2s ease;
+
+    &:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+    }
+}
+
+.quantity-controls {
+    background-color: #f8f9fa;
+
+    button {
+        height: 36px;
+        width: 36px;
+        line-height: 36px;
+    }
+}
+
+.sticky-summary {
+    border-radius: 12px;
+    position: sticky;
+    top: 100px;
+}

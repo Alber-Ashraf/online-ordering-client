@@ -1,0 +1,53 @@
+<div class="container py-5 min-vh-100">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="display-6 fw-bold mb-0">My Orders</h2>
+        <button mat-flat-button color="primary" routerLink="/menu">Order Again</button>
+    </div>
+
+    @if (isLoading) {
+    <div class="d-flex justify-content-center py-5">
+        <mat-spinner diameter="50"></mat-spinner>
+    </div>
+    }
+
+    @if (!isLoading && orders.length > 0) {
+    <div class="row g-4">
+        @for (order of orders; track order.Id) {
+        <div class="col-12">
+            <mat-card class="order-card shadow-sm cursor-pointer" [routerLink]="['/orders', order.Id]">
+                <div class="row g-0 align-items-center p-3">
+                    <div class="col-12 col-md-3 mb-2 mb-md-0">
+                        <span class="text-muted small d-block">Order #{{ order.Id }}</span>
+                        <span class="fw-bold">{{ order.OrderDate | date:'medium' }}</span>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <span class="badge px-3 py-2" [ngClass]="getStatusColor(order.Status)">
+                            {{ order.StatusName }}
+                        </span>
+                    </div>
+
+                    <div class="col-6 col-md-3 text-end text-md-start">
+                        <span class="fw-bold text-primary">${{ order.TotalAmount | number:'1.2-2' }}</span>
+                        <span class="text-muted small d-block">{{ order.PaymentMethodName }}</span>
+                    </div>
+
+                    <div class="col-12 col-md-3 text-end mt-3 mt-md-0">
+                        <button mat-stroked-button color="primary">Track Order
+                            <mat-icon>chevron_right</mat-icon></button>
+                    </div>
+                </div>
+            </mat-card>
+        </div>
+        }
+    </div>
+    }
+
+    @if (!isLoading && orders.length === 0) {
+    <div class="text-center py-5">
+        <mat-icon class="display-1 text-muted mb-3"
+            style="font-size: 4rem; height: 4rem; width: 4rem;">receipt_long</mat-icon>
+        <h3 class="text-muted">You have no order history.</h3>
+    </div>
+    }
+</div>

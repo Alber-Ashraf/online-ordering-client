@@ -1,0 +1,154 @@
+/* --- Hero Section --- */
+.hero-section {
+    position: relative;
+    min-height: 60vh;
+    background: url('/assets/images/hero-bg.jpg') center/cover no-repeat;
+    background-color: #333;
+    background-attachment: fixed;
+    border-bottom: 5px solid var(--mdc-theme-primary, #e91e63);
+}
+hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    /* Soft gradient makes the white text extremely readable */
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.75));
+    z-index: 1;
+}
+
+.text-shadow {
+    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8);
+}
+
+.text-shadow-sm {
+    text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+.hero-btn {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+    &:hover {
+        transform: translateY(-3px) scale(1.03);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
+    }
+}
+
+/* --- Typography Helpers --- */
+.section-title {
+    position: relative;
+    display: inline-block;
+
+    /* Creates the nice accent underline under titles */
+    &::after {
+        content: '';
+        position: absolute;
+        width: 50%;
+        height: 4px;
+        background-color: var(--mdc-theme-accent, #ffc107);
+        bottom: -10px;
+        left: 25%;
+        border-radius: 2px;
+    }
+}
+
+.line-clamp-1 {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* --- Global Card Animations --- */
+mat-card {
+    border-radius: 16px !important;
+    transition: all 0.3s ease;
+
+    &:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1) !important;
+    }
+}
+
+/* --- Category Cards --- */
+.category-card {
+    .card-img-wrapper {
+        overflow: hidden;
+        height: 200px;
+    }
+
+    .category-img {
+        height: 100%;
+        width: 100%;
+        object-fit: cover;
+        transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        margin: 0;
+    }
+
+    &:hover .category-img {
+        transform: scale(1.1);
+        /* Smooth zoom on hover */
+    }
+}
+
+/* --- Product Cards --- */
+.product-card {
+    .product-img-wrapper {
+        overflow: hidden;
+        height: 220px;
+    }
+
+    .product-img {
+        height: 100%;
+        width: 100%;
+        object-fit: cover;
+        margin: 0;
+        transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    &:hover .product-img {
+        transform: scale(1.08);
+    }
+
+    /* Floating Modern Price Tag */
+    .price-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: #ffffff;
+        color: var(--mdc-theme-primary, #e91e63);
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 1.05rem;
+        z-index: 2;
+    }
+
+    .add-to-cart-btn {
+        transition: background-color 0.2s, transform 0.1s;
+
+        &:active {
+            transform: scale(0.96);
+            /* Satisfying click effect */
+        }
+    }
+}
+
+/* --- View All Menu Button --- */
+.view-all-btn {
+    border-width: 2px;
+    transition: all 0.3s ease;
+
+    &:hover {
+        background-color: var(--mdc-theme-primary, #e91e63);
+        color: white !important;
+        border-color: var(--mdc-theme-primary, #e91e63);
+    }
+}

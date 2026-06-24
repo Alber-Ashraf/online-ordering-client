@@ -1,0 +1,33 @@
+.stats-card {
+    border-bottom-width: 5px !important;
+    border-bottom-style: solid;
+    border-radius: 8px;
+
+    mat-icon {
+        height: 48px;
+        width: 48px;
+        font-size: 48px;
+    }
+}
+
+.table-row-hover {
+    transition: background-color 0.2s ease;
+
+    &:hover {
+        background-color: #f8f9fa;
+    }
+}
+
+.dense-select {
+    width: 140px;
+
+    ::ng-deep .mat-mdc-text-field-wrapper {
+        padding: 0 8px;
+    }
+
+    ::ng-deep .mat-mdc-form-field-infix {
+        min-height: 40px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+}

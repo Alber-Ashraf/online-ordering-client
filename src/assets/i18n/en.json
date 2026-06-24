@@ -1,0 +1,24 @@
+{
+  "NAV": {
+    "HOME": "Home",
+    "MENU": "Menu",
+    "DASHBOARD": "Dashboard",
+    "PROFILE": "Profile",
+    "ORDERS": "My Orders",
+    "LOGOUT": "Logout",
+    "LOGIN": "Login"
+  },
+  "HOME": {
+    "HERO_TITLE": "Craving Something Delicious?",
+    "HERO_SUBTITLE": "Get the best meals from your favorite restaurants delivered fast.",
+    "ORDER_NOW": "Order Now",
+    "EXPLORE_MENU": "Explore Our Menu",
+    "CATEGORIES_SUBTITLE": "Choose from our wide variety of categories",
+    "FEATURED_DISHES": "Featured Dishes",
+    "FEATURED_SUBTITLE": "Hand-picked favorites just for you",
+    "VIEW_FULL_MENU": "View Full Menu"
+  },
+  "COMMON": {
+    "ADD_TO_CART": "Add to Cart"
+  }
+}

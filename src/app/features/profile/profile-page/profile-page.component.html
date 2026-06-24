@@ -1,0 +1,89 @@
+<div class="container py-5 min-vh-100">
+    <div class="row justify-content-center">
+
+        @if (isLoading) {
+        <div class="d-flex justify-content-center py-5">
+            <mat-spinner diameter="50"></mat-spinner>
+        </div>
+        }
+
+        @if (!isLoading && userProfile) {
+        <div class="col-12 col-md-4 mb-4">
+            <mat-card class="shadow-sm text-center h-100 profile-summary-card">
+                <mat-card-content class="pt-5 pb-4">
+
+                    <div
+                        class="avatar-circle mx-auto mb-3 bg-primary text-white d-flex align-items-center justify-content-center fs-1 fw-bold">
+                        {{ userProfile.FullName.charAt(0) | uppercase }}
+                    </div>
+
+                    <h3 class="fw-bold mb-1">{{ userProfile.FullName }}</h3>
+                    <p class="text-muted mb-0">&#64;{{ userProfile.UserName }}</p>
+
+                    <mat-divider class="my-4"></mat-divider>
+
+                    <div class="d-flex flex-column align-items-start px-3">
+                        <div class="d-flex align-items-center mb-3 text-muted">
+                            <mat-icon class="me-2">email</mat-icon>
+                            <span>{{ userProfile.Email }}</span>
+                        </div>
+                        <div class="d-flex align-items-center text-muted">
+                            <mat-icon class="me-2">phone</mat-icon>
+                            <span>{{ userProfile.PhoneNumber || 'No phone added' }}</span>
+                        </div>
+                    </div>
+
+                </mat-card-content>
+            </mat-card>
+        </div>
+
+        <div class="col-12 col-md-8">
+            <mat-card class="shadow-sm h-100">
+                <mat-card-header class="pb-3 border-bottom mb-4">
+                    <mat-card-title class="fs-4">Personal Information</mat-card-title>
+                </mat-card-header>
+
+                <mat-card-content>
+                    <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="d-flex flex-column gap-3">
+
+                        <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Full Name</mat-label>
+                            <input matInput formControlName="FullName" placeholder="Enter your full name">
+                            <mat-error *ngIf="profileForm.get('FullName')?.hasError('required')">Name is
+                                required</mat-error>
+                            <mat-error *ngIf="profileForm.get('FullName')?.hasError('minlength')">Name must be at least
+                                3 characters</mat-error>
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Phone Number</mat-label>
+                            <mat-icon matPrefix>phone</mat-icon>
+                            <input matInput formControlName="PhoneNumber" placeholder="e.g. 01012345678">
+                            <mat-error *ngIf="profileForm.get('PhoneNumber')?.hasError('pattern')">Enter a valid phone
+                                number (10-15 digits)</mat-error>
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline" class="w-100 opacity-75">
+                            <mat-label>Email Address</mat-label>
+                            <input matInput [value]="userProfile.Email" disabled>
+                            <mat-hint>Email cannot be changed.</mat-hint>
+                        </mat-form-field>
+
+                        <div class="d-flex justify-content-end mt-4">
+                            <button mat-flat-button color="primary" type="submit" class="px-5 py-2"
+                                [disabled]="profileForm.invalid || isUpdating">
+                                @if (isUpdating) {
+                                <mat-spinner diameter="20" class="d-inline-block me-2"></mat-spinner> Saving...
+                                } @else {
+                                Save Changes
+                                }
+                            </button>
+                        </div>
+
+                    </form>
+                </mat-card-content>
+            </mat-card>
+        </div>
+        }
+    </div>
+</div>

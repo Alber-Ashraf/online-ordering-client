@@ -1,0 +1,38 @@
+<h2 mat-dialog-title class="fw-bold m-0">{{ isEditMode ? 'Edit Category' : 'Add New Category' }}</h2>
+
+<mat-dialog-content class="pt-4">
+    <form [formGroup]="categoryForm" class="d-flex flex-column">
+
+        <mat-form-field appearance="outline" class="mb-2">
+            <mat-label>Category Name</mat-label>
+            <input matInput formControlName="Name" placeholder="e.g. Burgers">
+            <mat-error *ngIf="categoryForm.get('Name')?.hasError('required')">Name is required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="mb-2">
+            <mat-label>Description</mat-label>
+            <textarea matInput formControlName="Description" rows="3"></textarea>
+            <mat-error *ngIf="categoryForm.get('Description')?.hasError('required')">Description is required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="mb-2">
+            <mat-label>Image URL</mat-label>
+            <input matInput formControlName="ImageUrl" placeholder="https://...">
+        </mat-form-field>
+
+        @if (isEditMode) {
+        <mat-slide-toggle formControlName="IsActive" color="primary" class="mt-2">
+            Category is Active
+        </mat-slide-toggle>
+        }
+
+    </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align ="end" class="pb-3 pe-4">
+    <button mat-button mat-dialog-close [disabled]="isSubmitting()">Cancel</button>
+    <button mat-flat-button color="primary" (click)="onSubmit()" [disabled]="categoryForm.invalid || isSubmitting()">
+        @if (isSubmitting()) { <mat-spinner diameter="20" class="d-inline-block me-2"></mat-spinner> }
+        {{ isEditMode ? 'Update' : 'Create' }}
+    </button>
+</mat-dialog-actions>

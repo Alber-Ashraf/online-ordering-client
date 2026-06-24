@@ -1,0 +1,101 @@
+<div class="container py-5 min-vh-100">
+    <h2 class="display-6 fw-bold mb-4">Your Shopping Cart</h2>
+
+    @if (isLoading) {
+    <div class="d-flex justify-content-center py-5">
+        <mat-spinner diameter="50"></mat-spinner>
+    </div>
+    }
+
+    @if (!isLoading && (cartService.cart$ | async); as cart) {
+
+    @if (cart.Items && cart.Items.length > 0) {
+    <div class="row g-4">
+
+        <div class="col-12 col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="text-muted">{{ cart.Items.length }} Items</span>
+                <button mat-button color="warn" (click)="clearCart()">Clear Cart</button>
+            </div>
+
+            @for (item of cart.Items; track item.Id) {
+            <mat-card class="mb-3 item-card shadow-sm">
+                <div class="row g-0 align-items-center p-3">
+
+                    <div class="col-3 col-md-2 text-center">
+                        <img [src]="item.ProductImageUrl || 'assets/images/placeholder.jpg'" alt="{{item.ProductName}}"
+                            class="img-fluid rounded cart-img">
+                    </div>
+
+                    <div class="col-9 col-md-5 ps-3">
+                        <h5 class="mb-1 fw-bold">{{ item.ProductName }}</h5>
+                        <p class="text-muted mb-0">\${{ item.UnitPrice | number:'1.2-2' }} each</p>
+                    </div>
+
+                    <div class="col-6 col-md-3 mt-3 mt-md-0 d-flex justify-content-center align-items-center">
+                        <div class="quantity-controls d-flex align-items-center border rounded">
+                            <button mat-icon-button (click)="updateQuantity(item.Id, item.Quantity, -1)"
+                                [disabled]="item.Quantity <= 1">
+                                <mat-icon>remove</mat-icon>
+                            </button>
+                            <span class="px-3 fw-bold">{{ item.Quantity }}</span>
+                            <button mat-icon-button (click)="updateQuantity(item.Id, item.Quantity, 1)">
+                                <mat-icon>add</mat-icon>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-md-2 mt-3 mt-md-0 d-flex flex-column align-items-end justify-content-center">
+                        <h5 class="fw-bold text-primary mb-2">\${{ item.TotalPrice | number:'1.2-2' }}</h5>
+                        <button mat-icon-button color="warn" (click)="removeItem(item.Id)" title="Remove Item">
+                            <mat-icon>delete_outline</mat-icon>
+                        </button>
+                    </div>
+
+                </div>
+            </mat-card>
+            }
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <mat-card class="shadow-sm sticky-summary">
+                <mat-card-header class="pb-2">
+                    <mat-card-title class="fs-5">Order Summary</mat-card-title>
+                </mat-card-header>
+
+                <mat-card-content>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Subtotal</span>
+                        <span class="fw-bold">\${{ cart.TotalCartValue | number:'1.2-2' }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Delivery</span>
+                        <span class="text-success">Calculated at checkout</span>
+                    </div>
+
+                    <mat-divider class="my-3"></mat-divider>
+
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="fs-5 fw-bold">Total</span>
+                        <span class="fs-5 fw-bold text-primary">\${{ cart.TotalCartValue | number:'1.2-2' }}</span>
+                    </div>
+
+                    <button mat-flat-button color="primary" class="w-100 py-3 fs-6 rounded-pill" routerLink="/checkout">
+                        Proceed to Checkout
+                    </button>
+                </mat-card-content>
+            </mat-card>
+        </div>
+
+    </div>
+    } @else {
+    <div class="text-center py-5">
+        <mat-icon class="display-1 text-muted mb-3"
+            style="font-size: 5rem; height: 5rem; width: 5rem;">shopping_basket</mat-icon>
+        <h3 class="fw-bold">Your cart is empty</h3>
+        <p class="text-muted mb-4">Looks like you haven't added any delicious food yet!</p>
+        <button mat-flat-button color="accent" routerLink="/menu" class="px-5 py-2">Browse Menu</button>
+    </div>
+    }
+    }
+</div>

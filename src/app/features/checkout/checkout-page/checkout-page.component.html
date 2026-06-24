@@ -1,0 +1,132 @@
+<div class="container py-5 min-vh-100">
+    <div class="row g-4">
+
+        <div class="col-12 col-lg-8">
+            <h2 class="display-6 fw-bold mb-4">Checkout</h2>
+
+            <mat-stepper [linear]="true" #stepper class="shadow-sm rounded-3">
+
+                <mat-step [stepControl]="deliveryForm">
+                    <form [formGroup]="deliveryForm">
+                        <ng-template matStepLabel>Delivery Information</ng-template>
+
+                        <div class="pt-4">
+                            <mat-form-field appearance="outline" class="w-100">
+                                <mat-label>Full Shipping Address</mat-label>
+                                <textarea matInput formControlName="ShippingAddress" rows="4"
+                                    placeholder="Building, Street, Area, City..."></textarea>
+                                <mat-error *ngIf="deliveryForm.get('ShippingAddress')?.hasError('required')">Address is
+                                    required</mat-error>
+                                <mat-error *ngIf="deliveryForm.get('ShippingAddress')?.hasError('minlength')">Please
+                                    provide a detailed address</mat-error>
+                            </mat-form-field>
+
+                            <div class="d-flex justify-content-end mt-3">
+                                <button mat-flat-button color="primary" matStepperNext
+                                    [disabled]="deliveryForm.invalid">Continue to Payment</button>
+                            </div>
+                        </div>
+                    </form>
+                </mat-step>
+
+                <mat-step [stepControl]="paymentForm">
+                    <form [formGroup]="paymentForm">
+                        <ng-template matStepLabel>Payment Method</ng-template>
+
+                        <div class="pt-4 pb-2">
+                            <mat-radio-group formControlName="PaymentMethod" class="d-flex flex-column gap-3">
+
+                                <mat-card class="payment-card border shadow-none"
+                                    [class.selected]="paymentForm.get('PaymentMethod')?.value === PaymentMethodEnum.CashOnDelivery">
+                                    <mat-radio-button [value]="PaymentMethodEnum.CashOnDelivery" class="w-100 p-3">
+                                        <div class="d-flex align-items-center ms-2">
+                                            <mat-icon class="text-success me-3">local_shipping</mat-icon>
+                                            <span class="fs-6 fw-bold">Cash on Delivery</span>
+                                        </div>
+                                    </mat-radio-button>
+                                </mat-card>
+
+                                <mat-card class="payment-card border shadow-none"
+                                    [class.selected]="paymentForm.get('PaymentMethod')?.value === PaymentMethodEnum.OnlineCard">
+                                    <mat-radio-button [value]="PaymentMethodEnum.OnlineCard" class="w-100 p-3">
+                                        <div class="d-flex align-items-center ms-2">
+                                            <mat-icon class="text-primary me-3">credit_card</mat-icon>
+                                            <span class="fs-6 fw-bold">Online Payment (Credit/Debit Card)</span>
+                                        </div>
+                                    </mat-radio-button>
+                                </mat-card>
+
+                            </mat-radio-group>
+
+                            <div class="d-flex justify-content-between mt-4">
+                                <button mat-button matStepperPrevious>Back</button>
+                                <button mat-flat-button color="primary" matStepperNext
+                                    [disabled]="paymentForm.invalid">Review Order</button>
+                            </div>
+                        </div>
+                    </form>
+                </mat-step>
+
+                <mat-step>
+                    <ng-template matStepLabel>Review & Confirm</ng-template>
+
+                    <div class="pt-4">
+                        <h5 class="fw-bold mb-3">Order Details</h5>
+                        <p class="mb-1 text-muted"><strong>Deliver To:</strong></p>
+                        <p class="mb-3">{{ deliveryForm.value.ShippingAddress }}</p>
+
+                        <p class="mb-1 text-muted"><strong>Payment Method:</strong></p>
+                        <p class="mb-4">
+                            <span class="badge"
+                                [ngClass]="paymentForm.value.PaymentMethod === PaymentMethodEnum.CashOnDelivery ? 'bg-success' : 'bg-primary'">
+                                {{ paymentForm.value.PaymentMethod === PaymentMethodEnum.CashOnDelivery ? 'Cash on
+                                Delivery' : 'Online Payment' }}
+                            </span>
+                        </p>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <button mat-button matStepperPrevious [disabled]="isSubmitting">Back</button>
+                            <button mat-flat-button color="accent" class="px-5 py-2 fs-6" (click)="placeOrder()"
+                                [disabled]="isSubmitting">
+                                @if(isSubmitting) {
+                                <mat-spinner diameter="24" class="me-2 d-inline-block"></mat-spinner> Processing...
+                                } @else {
+                                Place Order
+                                }
+                            </button>
+                        </div>
+                    </div>
+                </mat-step>
+            </mat-stepper>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            @if (cartService.cart$ | async; as cart) {
+            <mat-card class="shadow-sm sticky-summary">
+                <mat-card-header class="pb-2">
+                    <mat-card-title class="fs-5">Order Summary</mat-card-title>
+                </mat-card-header>
+
+                <mat-card-content>
+                    <div class="cart-items-preview mb-3">
+                        @for (item of cart.Items; track item.Id) {
+                        <div class="d-flex justify-content-between text-muted small mb-2">
+                            <span>{{ item.Quantity }}x {{ item.ProductName }}</span>
+                            <span>${{ item.TotalPrice | number:'1.2-2' }}</span>
+                        </div>
+                        }
+                    </div>
+
+                    <mat-divider class="my-3"></mat-divider>
+
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="fs-5 fw-bold">Total</span>
+                        <span class="fs-5 fw-bold text-primary">${{ cart.TotalCartValue| number:'1.2-2' }}</span>
+                    </div>
+                </mat-card-content>
+            </mat-card>
+            }
+        </div>
+
+    </div>
+</div>

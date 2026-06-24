@@ -1,0 +1,89 @@
+<div class="container py-5 min-vh-100">
+
+    <div class="mb-4">
+        <button mat-button routerLink="/orders/my-orders"><mat-icon>arrow_back</mat-icon> Back to Orders</button>
+    </div>
+
+    @if (isLoading) {
+    <div class="d-flex justify-content-center py-5"><mat-spinner diameter="50"></mat-spinner></div>
+    }
+
+    @if (!isLoading && order) {
+    <div class="row g-4">
+
+        <div class="col-12 col-lg-8">
+            <mat-card class="shadow-sm mb-4">
+                <mat-card-header class="pb-3 border-bottom d-flex justify-content-between align-items-center w-100">
+                    <mat-card-title>Order #{{ order.Id }}</mat-card-title>
+
+                    @if (order.Status === OrderStatusEnum.Pending) {
+                    <button mat-stroked-button color="warn" (click)="cancelOrder()">Cancel Order</button>
+                    } @else if (order.Status === OrderStatusEnum.Cancelled) {
+                    <span class="badge bg-danger px-3 py-2 fs-6">CANCELLED</span>
+                    }
+                </mat-card-header>
+
+                <mat-card-content class="pt-5 pb-4">
+                    @if (order.Status !== OrderStatusEnum.Cancelled) {
+                    <div class="tracking-timeline d-flex justify-content-between position-relative">
+                        <div class="progress-line position-absolute"></div>
+
+                        @for (step of trackingSteps; track step.value) {
+                        <div class="timeline-step d-flex flex-column align-items-center z-1"
+                            [class.completed]="isStepCompleted(step.value)" [class.active]="isStepActive(step.value)">
+                            <div class="step-circle mb-2 d-flex align-items-center justify-content-center">
+                                @if (isStepCompleted(step.value)) { <mat-icon>check</mat-icon> }
+                            </div>
+                            <span class="step-label text-center small fw-bold">{{ step.label }}</span>
+                        </div>
+                        }
+                    </div>
+                    }
+                </mat-card-content>
+            </mat-card>
+
+            <mat-card class="shadow-sm">
+                <mat-card-header class="pb-2"><mat-card-title class="fs-5">Items</mat-card-title></mat-card-header>
+                <mat-card-content>
+                    @for (item of order.OrderItems; track item.Id) {
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center">
+                            <span class="fw-bold me-3">{{ item.Quantity }}x</span>
+                            <span>{{ item.ProductName }}</span>
+                        </div>
+                        <span class="fw-bold">${{ item.TotalPrice | number:'1.2-2' }}</span>
+                    </div>
+                    <mat-divider class="mb-3"></mat-divider>
+                    }
+                </mat-card-content>
+            </mat-card>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <mat-card class="shadow-sm">
+                <mat-card-header class="pb-2"><mat-card-title class="fs-5">Summary</mat-card-title></mat-card-header>
+                <mat-card-content>
+                    <div class="mb-4">
+                        <p class="text-muted small mb-1">Date Placed</p>
+                        <p class="fw-bold">{{ order.OrderDate | date:'medium' }}</p>
+
+                        <p class="text-muted small mb-1">Delivery Address</p>
+                        <p class="fw-bold">{{ order.ShippingAddress }}</p>
+
+                        <p class="text-muted small mb-1">Payment Method</p>
+                        <p class="fw-bold">{{ order.PaymentMethodName }}</p>
+                    </div>
+
+                    <mat-divider class="my-3"></mat-divider>
+
+                    <div class="d-flex justify-content-between mt-3">
+                        <span class="fs-5 fw-bold">Total</span>
+                        <span class="fs-5 fw-bold text-primary">${{ order.TotalAmount | number:'1.2-2' }}</span>
+                    </div>
+                </mat-card-content>
+            </mat-card>
+        </div>
+
+    </div>
+    }
+</div>

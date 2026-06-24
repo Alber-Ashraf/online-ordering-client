@@ -1,0 +1,14 @@
+.auth-card {
+    width: 100%;
+    max-width: 450px;
+    border-radius: 12px;
+
+    // Mobile first approach
+    @media (max-width: 576px) {
+        border-radius: 0;
+        min-height: 100vh;
+        box-shadow: none !important;
+        display: flex;
+        justify-content: center;
+    }
+}

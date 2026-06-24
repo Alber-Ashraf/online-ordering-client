@@ -1,0 +1,36 @@
+.sticky-summary {
+    border-radius: 12px;
+    position: sticky;
+    top: 100px;
+}
+
+.cart-items-preview {
+    max-height: 200px;
+    overflow-y: auto;
+
+    // Custom scrollbar for webkit
+    &::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background-color: #ccc;
+        border-radius: 4px;
+    }
+}
+
+.payment-card {
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+
+    &.selected {
+        border-color: var(--mdc-theme-primary, #3f51b5) !important;
+        background-color: rgba(63, 81, 181, 0.05);
+    }
+
+    // Deep selector to override mat-radio-button layout to fill the card
+    ::ng-deep .mat-mdc-radio-button .mdc-form-field {
+        width: 100%;
+    }
+}
