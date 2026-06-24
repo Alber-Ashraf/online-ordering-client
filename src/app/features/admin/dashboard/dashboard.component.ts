@@ -1,28 +1,22 @@
-import { Component, OnInit, inject, signal, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTableModule } from '@angular/material/table';
-import { MatMenuModule } from '@angular/material/menu';     
+import { MatTableModule, MatTableDataSource } from '@angular/material/table'; // Added MatTableDataSource
+import { MatMenuModule } from '@angular/material/menu';    
 import { MatButtonModule } from '@angular/material/button'; 
 
 import { AdminService } from '../../../core/services/admin.service';
 import { DashboardStatisticsDto } from '../../../models/admin.model';
 import { OrderDto, OrderStatus } from '../../../models/order.model'; 
 
-
 @Component({
   selector: 'app-dashboard',
   standalone: true,
   imports: [
-    CommonModule, 
-    MatCardModule, 
-    MatIconModule, 
-    MatProgressSpinnerModule, 
-    MatTableModule,
-    MatMenuModule,   
-    MatButtonModule  
+    CommonModule, MatCardModule, MatIconModule, MatProgressSpinnerModule, 
+    MatTableModule, MatMenuModule, MatButtonModule  
   ],
   providers: [DatePipe],
   templateUrl: './dashboard.component.html',
@@ -30,10 +24,11 @@ import { OrderDto, OrderStatus } from '../../../models/order.model';
 })
 export class DashboardComponent implements OnInit {
   private adminService = inject(AdminService);
-  private cdr = inject(ChangeDetectorRef);
 
   stats: DashboardStatisticsDto | null = null;
-  recentOrders: OrderDto[] = [];
+  
+  // FIX: Use MatTableDataSource for perfect table reactivity
+  recentOrders = new MatTableDataSource<OrderDto>([]);
 
   isLoadingStats = signal(true);
   isLoadingOrders = signal(true);
@@ -57,14 +52,20 @@ export class DashboardComponent implements OnInit {
   loadStatistics(): void {
     this.adminService.getStatistics().subscribe({
       next: (res) => {
-        this.stats = res.Data;
+        const data = res?.Data || (res as any)?.data || res || {};
+        
+        this.stats = {
+          TotalSales: data.TotalSales ?? data.TotalSales ?? 0,
+          TotalOrders: data.TotalOrders ?? data.TotalOrders ?? 0,
+          TotalProducts: data.TotalProducts ?? data.TotalProducts ?? 0,
+          TotalUsers: data.TotalUsers ?? data.TotalUsers ?? 0
+        };
+        
         this.isLoadingStats.set(false);
-        this.cdr.detectChanges(); 
       },
       error: (err) => {
         console.error('Failed to load stats:', err);
         this.isLoadingStats.set(false);
-        this.cdr.detectChanges(); 
       }
     });
   }
@@ -74,30 +75,35 @@ export class DashboardComponent implements OnInit {
 
     this.adminService.getAllOrders().subscribe({
       next: (res) => {
-        const allOrders = res.Data || (res as any).data || [];
-        this.recentOrders = [...allOrders]; 
-        
+        // ULTIMATE FALLBACK: Check if res is the array itself, or if it's wrapped in Data/data
+        let allOrders: OrderDto[] = [];
+        if (Array.isArray(res)) {
+          allOrders = res;
+        } else {
+          allOrders = res?.Data || (res as any)?.data || [];
+        }
+
+        // Apply data to the MatTableDataSource
+        this.recentOrders.data = allOrders;
         this.isLoadingOrders.set(false); 
-        this.cdr.detectChanges(); 
       },
       error: (err) => {
-        console.error('ADMIN API ERROR:', err);
+        console.error('ADMIN ORDERS ERROR:', err);
         this.isLoadingOrders.set(false);
-        this.cdr.detectChanges(); 
       }
     });
   }
 
-
-  updateOrderStatus(order: OrderDto, newStatus: OrderStatus, newStatusLabel: string): void {
-    const command = { OrderId: order.Id, NewStatus: newStatus };
+  updateOrderStatus(order: OrderDto, newStatus: OrderStatus): void {
+    // Check both Casing scenarios for the ID
+    const orderId = order.Id || (order as any).id;
+    const command = { OrderId: orderId, NewStatus: newStatus };
     
     this.isLoadingOrders.set(true); 
 
-    this.adminService.changeOrderStatus(order.Id, command).subscribe({
+    this.adminService.changeOrderStatus(orderId, command).subscribe({
       next: () => {
         this.loadStatistics(); 
-        
         this.loadRecentOrders(); 
       },
       error: (err) => {
