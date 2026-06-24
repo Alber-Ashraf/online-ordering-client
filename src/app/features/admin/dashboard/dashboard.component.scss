@@ -1,20 +1,33 @@
 .stats-card {
-    border-bottom-width: 5px !important;
-    border-bottom-style: solid;
-    border-radius: 8px;
+    border-radius: 12px;
+    transition: transform 0.2s ease;
 
-    mat-icon {
-        height: 48px;
-        width: 48px;
-        font-size: 48px;
+    &:hover {
+        transform: translateY(-3px);
     }
+}
+
+.bg-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
 }
 
 .table-row-hover {
     transition: background-color 0.2s ease;
 
     &:hover {
-        background-color: #f8f9fa;
+        background-color: rgba(0, 0, 0, 0.02);
+    }
+}
+
+.table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+
+    .custom-mobile-table {
+        min-width: 650px;
+        width: 100%;
     }
 }
 

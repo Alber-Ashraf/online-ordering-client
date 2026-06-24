@@ -1,129 +1,146 @@
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="fw-bold mb-0">Dashboard Overview</h2>
-</div>
-
-@if (isLoadingStats()) {
-<div class="d-flex justify-content-center py-4">
-    <mat-spinner diameter="40"></mat-spinner>
-</div>
-} @else if (stats) {
-<div class="row g-4 mb-5">
-    <div class="col-12 col-sm-6 col-lg-3">
-        <mat-card class="shadow-sm border-start border-primary border-4 h-100">
-            <mat-card-content class="d-flex align-items-center justify-content-between p-4">
-                <div>
-                    <p class="text-muted mb-1 fw-bold">Total Sales</p>
-                    <h3 class="fw-bold mb-0 text-primary">${{ stats.TotalSales | number:'1.2-2' }}</h3>
-                </div>
-                <mat-icon class="text-primary opacity-50"
-                    style="font-size: 40px; width: 40px; height: 40px;">payments</mat-icon>
-            </mat-card-content>
-        </mat-card>
+<div class="container-fluid px-2 px-md-4 py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">Dashboard Overview</h2>
     </div>
 
-    <div class="col-12 col-sm-6 col-lg-3">
-        <mat-card class="shadow-sm border-start border-success border-4 h-100">
-            <mat-card-content class="d-flex align-items-center justify-content-between p-4">
-                <div>
-                    <p class="text-muted mb-1 fw-bold">Total Orders</p>
-                    <h3 class="fw-bold mb-0 text-success">{{ stats.TotalOrders }}</h3>
-                </div>
-                <mat-icon class="text-success opacity-50"
-                    style="font-size: 40px; width: 40px; height: 40px;">shopping_bag</mat-icon>
-            </mat-card-content>
-        </mat-card>
-    </div>
-
-    <div class="col-12 col-sm-6 col-lg-3">
-        <mat-card class="shadow-sm border-start border-warning border-4 h-100">
-            <mat-card-content class="d-flex align-items-center justify-content-between p-4">
-                <div>
-                    <p class="text-muted mb-1 fw-bold">Total Products</p>
-                    <h3 class="fw-bold mb-0 text-warning">{{ stats.TotalProducts }}</h3>
-                </div>
-                <mat-icon class="text-warning opacity-50"
-                    style="font-size: 40px; width: 40px; height: 40px;">fastfood</mat-icon>
-            </mat-card-content>
-        </mat-card>
-    </div>
-    
-    <div class="col-12 col-sm-6 col-lg-3">
-        <mat-card class="shadow-sm border-start border-info border-4 h-100">
-            <mat-card-content class="d-flex align-items-center justify-content-between p-4">
-                <div>
-                    <p class="text-muted mb-1 fw-bold">Total Users</p>
-                    <h3 class="fw-bold mb-0 text-info">{{ stats.TotalUsers }}</h3>
-                </div>
-                <mat-icon class="text-info opacity-50" style="font-size: 40px; width: 40px; height: 40px;">people</mat-icon>
-            </mat-card-content>
-        </mat-card>
-    </div>
-</div>
-}
-
-<mat-card class="shadow-sm">
-    <mat-card-header class="border-bottom pb-3 mb-3 pt-3">
-        <mat-card-title class="fs-5">Recent Orders Management</mat-card-title>
-    </mat-card-header>
-
-    @if (isLoadingOrders()) {
+    @if (isLoadingStats()) {
     <div class="d-flex justify-content-center py-5">
         <mat-spinner diameter="40"></mat-spinner>
     </div>
-    } @else {
-    <div class="table-responsive">
-        <table mat-table [dataSource]="recentOrders" class="w-100">
-        
-            <ng-container matColumnDef="id">
-                <th mat-header-cell *matHeaderCellDef> Order ID </th>
-                <td mat-cell *matCellDef="let element"> #{{element.Id}} </td>
-            </ng-container>
-        
-            <ng-container matColumnDef="date">
-                <th mat-header-cell *matHeaderCellDef> Date </th>
-                <td mat-cell *matCellDef="let element"> {{element.OrderDate | date:'short'}} </td>
-            </ng-container>
-        
-            <ng-container matColumnDef="amount">
-                <th mat-header-cell *matHeaderCellDef> Amount </th>
-                <td mat-cell *matCellDef="let element" class="fw-bold"> ${{element.TotalAmount | number:'1.2-2'}} </td>
-            </ng-container>
-        
-            <ng-container matColumnDef="status">
-                <th mat-header-cell *matHeaderCellDef> Status </th>
-                <td mat-cell *matCellDef="let element">
-                    <span class="badge bg-secondary">{{element.StatusName}}</span>
-                </td>
-            </ng-container>
-        
-            <ng-container matColumnDef="actions">
-                <th mat-header-cell *matHeaderCellDef class="text-end"> Actions </th>
-                <td mat-cell *matCellDef="let element" class="text-end">
-        
-                    <button mat-icon-button color="primary" [matMenuTriggerFor]="statusMenu">
-                        <mat-icon>edit</mat-icon>
-                    </button>
-        
-                    <mat-menu #statusMenu="matMenu">
-                        @for (status of availableStatuses; track status.value) {
-                        <button mat-menu-item [disabled]="element.Status === status.value"
-                            (click)="updateOrderStatus(element, status.value, status.label)">
-                            <mat-icon *ngIf="element.Status === status.value">check</mat-icon>
-                            <span>{{ status.label }}</span>
-                        </button>
-                        }
-                    </mat-menu>
-        
-                </td>
-            </ng-container>
-        
-            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover"></tr>
-        </table>
+    } @else if (stats) {
+    <div class="row g-3 g-md-4 mb-5">
+        <div class="col-6 col-lg-3">
+            <mat-card class="shadow-sm border-start border-primary border-4 h-100 stats-card">
+                <mat-card-content
+                    class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between p-3 p-md-4 gap-2">
+                    <div>
+                        <p class="text-muted mb-1 fw-bold small">Total Sales</p>
+                        <h3 class="fw-bold mb-0 text-primary fs-5 fs-md-3">${{ stats.TotalSales | number:'1.0-0' }}</h3>
+                    </div>
+                    <mat-icon class="text-primary opacity-25 d-none d-sm-block bg-icon">payments</mat-icon>
+                </mat-card-content>
+            </mat-card>
+        </div>
 
-        @if (recentOrders.length === 0) {
-        <div class="text-center py-4 text-muted">No recent orders found.</div>
-        }
+        <div class="col-6 col-lg-3">
+            <mat-card class="shadow-sm border-start border-success border-4 h-100 stats-card">
+                <mat-card-content
+                    class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between p-3 p-md-4 gap-2">
+                    <div>
+                        <p class="text-muted mb-1 fw-bold small">Total Orders</p>
+                        <h3 class="fw-bold mb-0 text-success fs-5 fs-md-3">{{ stats.TotalOrders }}</h3>
+                    </div>
+                    <mat-icon class="text-success opacity-25 d-none d-sm-block bg-icon">shopping_bag</mat-icon>
+                </mat-card-content>
+            </mat-card>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <mat-card class="shadow-sm border-start border-warning border-4 h-100 stats-card">
+                <mat-card-content
+                    class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between p-3 p-md-4 gap-2">
+                    <div>
+                        <p class="text-muted mb-1 fw-bold small">Total Products</p>
+                        <h3 class="fw-bold mb-0 text-warning fs-5 fs-md-3">{{ stats.TotalProducts }}</h3>
+                    </div>
+                    <mat-icon class="text-warning opacity-25 d-none d-sm-block bg-icon">fastfood</mat-icon>
+                </mat-card-content>
+            </mat-card>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <mat-card class="shadow-sm border-start border-info border-4 h-100 stats-card">
+                <mat-card-content
+                    class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between p-3 p-md-4 gap-2">
+                    <div>
+                        <p class="text-muted mb-1 fw-bold small">Total Users</p>
+                        <h3 class="fw-bold mb-0 text-info fs-5 fs-md-3">{{ stats.TotalUsers }}</h3>
+                    </div>
+                    <mat-icon class="text-info opacity-25 d-none d-sm-block bg-icon">people</mat-icon>
+                </mat-card-content>
+            </mat-card>
+        </div>
     </div>
     }
-</mat-card>
+
+    <mat-card class="shadow-sm border-0">
+        <mat-card-header class="border-bottom pb-3 mb-3 pt-4 px-3 px-md-4">
+            <mat-card-title class="fs-5 fw-bold">Recent Orders</mat-card-title>
+        </mat-card-header>
+
+        @if (isLoadingOrders()) {
+        <div class="d-flex justify-content-center py-5">
+            <mat-spinner diameter="40"></mat-spinner>
+        </div>
+        } @else {
+        <div class="table-responsive px-2 px-md-4 pb-3">
+            <table mat-table [dataSource]="recentOrders" class="w-100 custom-mobile-table">
+
+                <ng-container matColumnDef="id">
+                    <th mat-header-cell *matHeaderCellDef class="text-nowrap"> Order ID </th>
+                    <td mat-cell *matCellDef="let element" class="text-nowrap fw-bold text-muted"> #{{element.Id}} </td>
+                </ng-container>
+
+                <ng-container matColumnDef="date">
+                    <th mat-header-cell *matHeaderCellDef class="text-nowrap"> Date </th>
+                    <td mat-cell *matCellDef="let element" class="text-nowrap"> {{element.OrderDate | date:'MMM d, y,
+                        h:mm a'}} </td>
+                </ng-container>
+
+                <ng-container matColumnDef="amount">
+                    <th mat-header-cell *matHeaderCellDef class="text-nowrap"> Amount </th>
+                    <td mat-cell *matCellDef="let element" class="fw-bold text-primary text-nowrap">
+                        ${{element.TotalAmount | number:'1.2-2'}} </td>
+                </ng-container>
+
+                <ng-container matColumnDef="status">
+                    <th mat-header-cell *matHeaderCellDef class="text-nowrap"> Status </th>
+                    <td mat-cell *matCellDef="let element" class="text-nowrap">
+                        <span class="badge" [ngClass]="{
+                                'bg-warning text-dark': element.Status === 1,
+                                'bg-info text-white': element.Status === 2,
+                                'bg-primary': element.Status === 3,
+                                'bg-secondary': element.Status === 4,
+                                'bg-success': element.Status === 5,
+                                'bg-danger': element.Status === 6
+                            }">
+                            {{element.StatusName}}
+                        </span>
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="actions">
+                    <th mat-header-cell *matHeaderCellDef class="text-end text-nowrap"> Actions </th>
+                    <td mat-cell *matCellDef="let element" class="text-end text-nowrap">
+                        <button mat-icon-button color="primary" [matMenuTriggerFor]="statusMenu" title="Update Status">
+                            <mat-icon>edit</mat-icon>
+                        </button>
+
+                        <mat-menu #statusMenu="matMenu">
+                            @for (status of availableStatuses; track status.value) {
+                            <button mat-menu-item [disabled]="element.Status === status.value"
+                                (click)="updateOrderStatus(element, status.value, status.label)">
+                                <mat-icon *ngIf="element.Status === status.value"
+                                    class="text-success">check_circle</mat-icon>
+                                <mat-icon *ngIf="element.Status !== status.value">radio_button_unchecked</mat-icon>
+                                <span>{{ status.label }}</span>
+                            </button>
+                            }
+                        </mat-menu>
+                    </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row-hover"></tr>
+            </table>
+
+            @if (recentOrders.length === 0) {
+            <div class="text-center py-5 text-muted">
+                <mat-icon style="font-size: 48px; width: 48px; height: 48px; opacity: 0.3;">inbox</mat-icon>
+                <p class="mt-3 mb-0">No recent orders found.</p>
+            </div>
+            }
+        </div>
+        }
+    </mat-card>
+</div>
