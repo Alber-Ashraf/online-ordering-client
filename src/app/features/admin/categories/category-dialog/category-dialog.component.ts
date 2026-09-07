@@ -13,7 +13,6 @@ import { CategoryDto } from '../../../../models/category.model';
 
 @Component({
   selector: 'app-category-dialog',
-  standalone: true,
   imports: [
     CommonModule, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, 
     MatInputModule, MatButtonModule, MatSlideToggleModule, MatProgressSpinnerModule

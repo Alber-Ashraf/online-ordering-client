@@ -13,7 +13,6 @@ import { OrderDto, OrderStatus } from '../../../models/order.model';
 
 @Component({
   selector: 'app-dashboard',
-  standalone: true,
   imports: [
     CommonModule, MatCardModule, MatIconModule, MatProgressSpinnerModule, 
     MatTableModule, MatMenuModule, MatButtonModule  

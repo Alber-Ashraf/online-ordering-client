@@ -1,13 +1,11 @@
 import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-admin-layout',
-  standalone: true,
-  imports: [CommonModule, RouterModule, MatIconModule],
+  imports: [RouterModule, MatIconModule],
   template: `
     <div class="d-flex flex-column flex-md-row min-vh-100 bg-light">
       

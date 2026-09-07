@@ -1,13 +1,13 @@
 <div class="container py-5 min-vh-100">
     <div class="row justify-content-center">
 
-        @if (isLoading) {
+        @if (isLoading()) {
         <div class="d-flex justify-content-center py-5">
             <mat-spinner diameter="50"></mat-spinner>
         </div>
         }
 
-        @if (!isLoading && userProfile) {
+        @if (!isLoading() && userProfile) {
         <div class="col-12 col-md-4 mb-4">
             <mat-card class="shadow-sm text-center h-100 profile-summary-card">
                 <mat-card-content class="pt-5 pb-4">
@@ -71,8 +71,8 @@
 
                         <div class="d-flex justify-content-end mt-4">
                             <button mat-flat-button color="primary" type="submit" class="px-5 py-2"
-                                [disabled]="profileForm.invalid || isUpdating">
-                                @if (isUpdating) {
+                                [disabled]="profileForm.invalid || isUpdating()">
+                                @if (isUpdating()) {
                                 <mat-spinner diameter="20" class="d-inline-block me-2"></mat-spinner> Saving...
                                 } @else {
                                 Save Changes

@@ -16,7 +16,6 @@ import { CartService } from '../../core/services/cart.service';
 
 @Component({
   selector: 'app-header',
-  standalone: true,
   imports: [
     CommonModule, RouterModule, TranslateModule, 
     MatToolbarModule, MatButtonModule, MatIconModule, MatBadgeModule, MatMenuModule, MatDividerModule

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -21,7 +21,6 @@ import { PaymentMethod } from '../../../models/order.model';
 
 @Component({
   selector: 'app-checkout-page',
-  standalone: true,
   imports: [
     CommonModule, ReactiveFormsModule, RouterModule,
     MatStepperModule, MatFormFieldModule, MatInputModule, MatButtonModule,
@@ -37,7 +36,7 @@ export class CheckoutPageComponent implements OnInit {
   private orderService = inject(OrderService);
   private notification = inject(NotificationService);
 
-  isSubmitting = false;
+  isSubmitting = signal(false);
 
   // Step 1: Delivery Form
   deliveryForm: FormGroup = this.fb.group({
@@ -65,7 +64,7 @@ export class CheckoutPageComponent implements OnInit {
   placeOrder(): void {
     if (this.deliveryForm.invalid || this.paymentForm.invalid) return;
 
-    this.isSubmitting = true;
+    this.isSubmitting.set(true);
     
     const payload = {
       ShippingAddress: this.deliveryForm.value.ShippingAddress,
@@ -74,7 +73,7 @@ export class CheckoutPageComponent implements OnInit {
 
     this.orderService.createOrder(payload).subscribe({
       next: (response) => {
-        this.isSubmitting = false;
+        this.isSubmitting.set(false);
         
         this.cartService.clearCart().subscribe();
 
@@ -88,7 +87,7 @@ export class CheckoutPageComponent implements OnInit {
         }
       },
       error: () => {
-        this.isSubmitting = false;
+        this.isSubmitting.set(false);
         this.notification.error('Failed to create order. Please try again.');
       }
     });

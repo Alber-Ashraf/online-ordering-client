@@ -5,7 +5,6 @@ import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-footer',
-  standalone: true,
   imports: [CommonModule, MatIconModule, MatButtonModule],
   template: `
     <footer class="bg-dark text-white py-3 mt-auto" dir="ltr">

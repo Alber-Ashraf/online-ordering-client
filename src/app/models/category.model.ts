@@ -20,10 +20,5 @@ export interface UpdateCategoryDto {
   IsActive: boolean;
 }
 
-export interface ApiResponse<T> {
-  Data: T;
-  Succeeded: boolean;
-  Message: string;
-  StatusCode: number;
-  Errors?: any;
-}
+// Re-export from shared model for backwards compatibility
+export type { ApiResponse } from './api-response.model';

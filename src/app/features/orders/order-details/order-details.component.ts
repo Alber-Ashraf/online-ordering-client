@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core'; // <-- Import ChangeDetectorRef
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterModule, Router } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
@@ -12,7 +12,6 @@ import { OrderDto, OrderStatus } from '../../../models/order.model';
 
 @Component({
   selector: 'app-order-details',
-  standalone: true,
   imports: [CommonModule, RouterModule, MatCardModule, MatButtonModule, MatProgressSpinnerModule, MatIconModule, MatDividerModule],
   providers: [DatePipe],
   templateUrl: './order-details.component.html',
@@ -23,10 +22,9 @@ export class OrderDetailsComponent implements OnInit {
   private router = inject(Router);
   private orderService = inject(OrderService);
   private notification = inject(NotificationService);
-  private cdr = inject(ChangeDetectorRef); // <-- Inject CDR
 
   order: OrderDto | null = null;
-  isLoading = true;
+  isLoading = signal(true);
   OrderStatusEnum = OrderStatus;
 
   trackingSteps = [
@@ -50,12 +48,10 @@ export class OrderDetailsComponent implements OnInit {
     this.orderService.getOrderById(id).subscribe({
       next: (res) => {
         this.order = res.Data;
-        this.isLoading = false;
-        this.cdr.detectChanges(); // <-- Force redraw
+        this.isLoading.set(false);
       },
       error: () => {
-        this.isLoading = false;
-        this.cdr.detectChanges(); // <-- Force redraw
+        this.isLoading.set(false);
       }
     });
   }
@@ -64,8 +60,7 @@ export class OrderDetailsComponent implements OnInit {
     if(!this.order || this.order.Status !== OrderStatus.Pending) return;
 
     if(confirm('Are you sure you want to cancel this order?')) {
-      this.isLoading = true;
-      this.cdr.detectChanges(); // <-- Instantly show spinner
+      this.isLoading.set(true);
 
       this.orderService.cancelOrder(this.order.Id).subscribe({
         next: () => {
@@ -73,8 +68,7 @@ export class OrderDetailsComponent implements OnInit {
           this.fetchOrder(this.order!.Id); 
         },
         error: () => {
-          this.isLoading = false;
-          this.cdr.detectChanges(); // <-- Force redraw on error
+          this.isLoading.set(false);
         }
       });
     }

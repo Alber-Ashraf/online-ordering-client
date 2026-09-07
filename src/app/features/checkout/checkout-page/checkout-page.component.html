@@ -85,10 +85,10 @@
                         </p>
 
                         <div class="d-flex justify-content-between mt-4">
-                            <button mat-button matStepperPrevious [disabled]="isSubmitting">Back</button>
+                            <button mat-button matStepperPrevious [disabled]="isSubmitting()">Back</button>
                             <button mat-flat-button color="accent" class="px-5 py-2 fs-6" (click)="placeOrder()"
-                                [disabled]="isSubmitting">
-                                @if(isSubmitting) {
+                                [disabled]="isSubmitting()">
+                                @if(isSubmitting()) {
                                 <mat-spinner diameter="24" class="me-2 d-inline-block"></mat-spinner> Processing...
                                 } @else {
                                 Place Order

@@ -5,12 +5,11 @@ import { Router, RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
 import { MatCardModule } from '@angular/material/card';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { AuthService } from '../../../core/services/auth.service';
+import { NotificationService } from '../../../core/services/notification.service';
 
 @Component({
   selector: 'app-register',
-  standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterModule, MatButtonModule, MatInputModule, MatCardModule],
   templateUrl: './register.component.html',
   styleUrls: ['./register.component.scss']
@@ -19,7 +18,7 @@ export class RegisterComponent {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
-  private snackBar = inject(MatSnackBar);
+  private notification = inject(NotificationService);
 
   public isLoading = signal(false);
 
@@ -49,19 +48,19 @@ export class RegisterComponent {
     this.authService.register(payload).subscribe({
       next: (res) => {
         if (res?.Succeeded === false) {
-          this.snackBar.open(res.Message || 'Registration failed', 'Close', { duration: 4000 });
+          this.notification.error(res.Message || 'Registration failed');
           this.isLoading.set(false);
           return;
         }
 
-        this.snackBar.open('Registration successful! Please log in.', 'Close', { duration: 4000 });
+        this.notification.success('Registration successful! Please log in.');
         this.router.navigate(['/auth/login']);
         this.isLoading.set(false);
       },
       error: (err) => {
         console.error('Registration Error:', err);
         const errorMsg = err.error?.Message || err.error?.message || err.message || 'Registration failed.';
-        this.snackBar.open(errorMsg, 'Close', { duration: 5000 });
+        this.notification.error(errorMsg);
         this.isLoading.set(false);
       }
     });

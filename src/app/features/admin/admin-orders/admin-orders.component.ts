@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { MatTableModule } from '@angular/material/table';
 import { MatCardModule } from '@angular/material/card';
@@ -10,7 +10,6 @@ import { OrderDto, OrderStatus } from '../../../models/order.model';
 
 @Component({
   selector: 'app-admin-orders',
-  standalone: true,
   imports: [CommonModule, MatTableModule, MatCardModule, MatSelectModule, MatProgressSpinnerModule],
   providers: [DatePipe],
   template: `
@@ -19,7 +18,7 @@ import { OrderDto, OrderStatus } from '../../../models/order.model';
     </div>
 
     <mat-card class="shadow-sm">
-        @if (isLoading) {
+        @if (isLoading()) {
             <div class="d-flex justify-content-center py-5"><mat-spinner diameter="40"></mat-spinner></div>
         } @else {
             <table mat-table [dataSource]="orders" class="w-100">
@@ -63,7 +62,7 @@ export class AdminOrdersComponent implements OnInit {
   private notification = inject(NotificationService);
 
   orders: OrderDto[] = [];
-  isLoading = true;
+  isLoading = signal(true);
   displayedColumns: string[] = ['id', 'date', 'amount', 'status'];
 
   statusOptions = [
@@ -80,10 +79,10 @@ export class AdminOrdersComponent implements OnInit {
   }
 
   loadOrders(): void {
-    this.isLoading = true;
+    this.isLoading.set(true);
     this.orderService.getAllOrders().subscribe({
-      next: (res) => { this.orders = res.Data; this.isLoading = false; },
-      error: () => this.isLoading = false
+      next: (res) => { this.orders = res.Data; this.isLoading.set(false); },
+      error: () => this.isLoading.set(false)
     });
   }
 

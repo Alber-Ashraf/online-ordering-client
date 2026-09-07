@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, ChangeDetectorRef } from '@angular/core'; // <-- Import CDR
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
@@ -17,7 +17,6 @@ import { ProductImagesComponent } from '../product-images/product-images.compone
 
 @Component({
   selector: 'app-admin-products',
-  standalone: true,
   imports: [
     CommonModule, MatTableModule, ProductImagesComponent, 
     MatButtonModule, MatIconModule, MatCardModule, 
@@ -123,7 +122,6 @@ export class AdminProductsComponent implements OnInit {
   private productService = inject(ProductService);
   private notification = inject(NotificationService);
   private dialog = inject(MatDialog);
-  private cdr = inject(ChangeDetectorRef); // <-- Inject CDR to fix the spinner bug
 
   products: ProductDto[] = [];
   isLoading = signal(true);
@@ -143,18 +141,16 @@ export class AdminProductsComponent implements OnInit {
       next: (res) => { 
         this.products = res.Data || []; 
         this.isLoading.set(false); 
-        this.cdr.detectChanges(); // <-- Force redraw
       },
       error: () => {
         this.isLoading.set(false);
-        this.cdr.detectChanges(); // <-- Force redraw
       }
     });
   }
 
     onImageError(event: Event): void {
       const imgElement = event.target as HTMLImageElement;
-      imgElement.src = 'assets/images/food-placeholder.jpg'; 
+      imgElement.src = 'assets/images/placeholder.jpg'; 
     }
 
   openDialog(product?: ProductDto): void {
@@ -182,7 +178,6 @@ export class AdminProductsComponent implements OnInit {
           this.loadProducts();
         },
         error: () => {
-           this.cdr.detectChanges(); 
         }
       });
     }

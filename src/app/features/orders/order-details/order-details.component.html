@@ -4,11 +4,11 @@
         <button mat-button routerLink="/orders/my-orders"><mat-icon>arrow_back</mat-icon> Back to Orders</button>
     </div>
 
-    @if (isLoading) {
+    @if (isLoading()) {
     <div class="d-flex justify-content-center py-5"><mat-spinner diameter="50"></mat-spinner></div>
     }
 
-    @if (!isLoading && order) {
+    @if (!isLoading() && order) {
     <div class="row g-4">
 
         <div class="col-12 col-lg-8">

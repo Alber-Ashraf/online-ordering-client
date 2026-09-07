@@ -1,5 +1,4 @@
 import { Component, Inject, OnInit, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef, MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -17,9 +16,8 @@ import { CategoryDto } from '../../../models/category.model';
 
 @Component({
   selector: 'app-admin-product-dialog',
-  standalone: true,
   imports: [
-    CommonModule, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, 
+    ReactiveFormsModule, MatDialogModule, MatFormFieldModule, 
     MatInputModule, MatSelectModule, MatButtonModule, MatSlideToggleModule, MatProgressSpinnerModule
   ],
   template: `

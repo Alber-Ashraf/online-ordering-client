@@ -1,13 +1,13 @@
 <div class="container py-5 min-vh-100">
     <h2 class="display-6 fw-bold mb-4">Your Shopping Cart</h2>
 
-    @if (isLoading) {
+    @if (isLoading()) {
     <div class="d-flex justify-content-center py-5">
         <mat-spinner diameter="50"></mat-spinner>
     </div>
     }
 
-    @if (!isLoading && (cartService.cart$ | async); as cart) {
+    @if (!isLoading() && (cartService.cart$ | async); as cart) {
 
     @if (cart.Items && cart.Items.length > 0) {
     <div class="row g-4">

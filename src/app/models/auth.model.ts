@@ -16,10 +16,12 @@ export interface RefreshTokenCommand {
 }
 
 export interface AuthResponse {
-  data: {
-    token: string;
-    refreshToken: string;
+  Data: {
+    Token: {
+      AccessToken: string;
+      RefreshToken: string;
+    };
   };
-  succeeded: boolean;
-  message: string;
+  Succeeded: boolean;
+  Message: string;
 }

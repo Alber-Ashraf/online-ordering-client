@@ -4,13 +4,13 @@
         <button mat-flat-button color="primary" routerLink="/menu">Order Again</button>
     </div>
 
-    @if (isLoading) {
+    @if (isLoading()) {
     <div class="d-flex justify-content-center py-5">
         <mat-spinner diameter="50"></mat-spinner>
     </div>
     }
 
-    @if (!isLoading && orders.length > 0) {
+    @if (!isLoading() && orders.length > 0) {
     <div class="row g-4">
         @for (order of orders; track order.Id) {
         <div class="col-12">
@@ -43,7 +43,7 @@
     </div>
     }
 
-    @if (!isLoading && orders.length === 0) {
+    @if (!isLoading() && orders.length === 0) {
     <div class="text-center py-5">
         <mat-icon class="display-1 text-muted mb-3"
             style="font-size: 4rem; height: 4rem; width: 4rem;">receipt_long</mat-icon>

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, DestroyRef, ChangeDetectorRef } from '@angular/core'; // <-- Import ChangeDetectorRef
+import { Component, OnInit, inject, DestroyRef, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -17,7 +17,6 @@ import { UserProfileDto } from '../../../models/profile.model';
 
 @Component({
   selector: 'app-profile-page',
-  standalone: true,
   imports: [
     CommonModule, ReactiveFormsModule, 
     MatCardModule, MatFormFieldModule, MatInputModule, 
@@ -31,11 +30,10 @@ export class ProfilePageComponent implements OnInit {
   private profileService = inject(ProfileService);
   private notification = inject(NotificationService);
   private destroyRef = inject(DestroyRef);
-  private authService = inject(AuthService); 
-  private cdr = inject(ChangeDetectorRef); // <-- Inject CDR
+  private authService = inject(AuthService);
   
-  isLoading = true;
-  isUpdating = false;
+  isLoading = signal(true);
+  isUpdating = signal(false);
   userProfile: UserProfileDto | null = null;
 
   profileForm: FormGroup = this.fb.group({
@@ -62,12 +60,10 @@ export class ProfilePageComponent implements OnInit {
           }
 
           this.profileForm.enable();
-          this.isLoading = false;
-          this.cdr.detectChanges(); // <-- Force redraw
+          this.isLoading.set(false);
         },
         error: () => {
-          this.isLoading = false;
-          this.cdr.detectChanges(); // <-- Force redraw
+          this.isLoading.set(false);
         }
       });
   }
@@ -75,27 +71,25 @@ export class ProfilePageComponent implements OnInit {
   onSubmit(): void {
     if (this.profileForm.invalid) return;
 
-    this.isUpdating = true;
-    this.profileForm.disable(); 
+    this.isUpdating.set(true);
+    this.profileForm.disable();
 
     const payload = this.profileForm.value;
 
     this.profileService.updateProfile(payload).subscribe({
       next: () => {
         this.notification.success('Profile updated successfully!');
-        this.isUpdating = false;
+        this.isUpdating.set(false);
         this.profileForm.enable();
         
         if (this.userProfile) {
           this.userProfile.FullName = payload.FullName;
           this.userProfile.PhoneNumber = payload.PhoneNumber;
         }
-        this.cdr.detectChanges(); 
       },
       error: () => {
-        this.isUpdating = false;
+        this.isUpdating.set(false);
         this.profileForm.enable();
-        this.cdr.detectChanges(); 
       }
     });
   }

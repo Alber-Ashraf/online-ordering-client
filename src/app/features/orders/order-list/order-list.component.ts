@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core'; // <-- Import ChangeDetectorRef
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
@@ -10,7 +10,6 @@ import { OrderDto, OrderStatus } from '../../../models/order.model';
 
 @Component({
   selector: 'app-order-list',
-  standalone: true,
   imports: [CommonModule, RouterModule, MatCardModule, MatButtonModule, MatProgressSpinnerModule, MatIconModule],
   providers: [DatePipe],
   templateUrl: './order-list.component.html',
@@ -18,9 +17,8 @@ import { OrderDto, OrderStatus } from '../../../models/order.model';
 })
 export class OrderListComponent implements OnInit {
   private orderService = inject(OrderService);
-  private cdr = inject(ChangeDetectorRef); // <-- Inject CDR
   orders: OrderDto[] = [];
-  isLoading = true;
+  isLoading = signal(true);
 
   OrderStatusEnum = OrderStatus;
 
@@ -28,12 +26,10 @@ export class OrderListComponent implements OnInit {
     this.orderService.getMyOrders().subscribe({
       next: (res) => {
         this.orders = res.Data;
-        this.isLoading = false;
-        this.cdr.detectChanges(); // <-- Force redraw
+        this.isLoading.set(false);
       },
       error: () => {
-        this.isLoading = false;
-        this.cdr.detectChanges(); // <-- Force redraw
+        this.isLoading.set(false);
       }
     });
   }

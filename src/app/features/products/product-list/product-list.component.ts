@@ -1,4 +1,4 @@
-import { Component, OnInit, DestroyRef, inject, signal, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
@@ -13,17 +13,16 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSnackBar } from '@angular/material/snack-bar';
 
 import { ProductService } from '../../../core/services/product.service';
 import { CategoryService } from '../../../core/services/category.service';
 import { CartService } from '../../../core/services/cart.service';
+import { NotificationService } from '../../../core/services/notification.service';
 import { ProductDto } from '../../../models/product.model';
 import { CategoryDto } from '../../../models/category.model';
 
 @Component({
   selector: 'app-product-list',
-  standalone: true,
   imports: [
     CommonModule, ReactiveFormsModule, MatCardModule, 
     MatButtonModule, MatInputModule, MatSelectModule, MatIconModule, MatProgressSpinnerModule
@@ -152,14 +151,13 @@ export class ProductListComponent implements OnInit {
   private fb = inject(FormBuilder);
   private route = inject(ActivatedRoute);
   private productService = inject(ProductService);
-  private snackBar = inject(MatSnackBar);
+  private notification = inject(NotificationService);
   private categoryService = inject(CategoryService);
   private cartService = inject(CartService);
-  private destroyRef = inject(DestroyRef); 
-  private cdr = inject(ChangeDetectorRef); // <-- Added to prevent UI freezing
+  private destroyRef = inject(DestroyRef);
 
   products: ProductDto[] = [];
-  groupedProducts: { categoryName: string, products: ProductDto[] }[] = []; // <-- Added for grouped UI
+  groupedProducts: { categoryName: string, products: ProductDto[] }[] = [];
   categories: CategoryDto[] = [];
   
   isLoading = signal(true); 
@@ -181,11 +179,9 @@ export class ProductListComponent implements OnInit {
     this.categoryService.getAllCategories().subscribe({
       next: (res) => {
         this.categories = res?.Data?.filter((c: any) => c.IsActive) || [];
-        this.cdr.detectChanges();
       },
       error: () => {
         this.categories = [];
-        this.cdr.detectChanges();
       }
     });
   }
@@ -204,12 +200,11 @@ export class ProductListComponent implements OnInit {
       distinctUntilChanged((prev, curr) => JSON.stringify(prev) === JSON.stringify(curr)),
       switchMap(filters => {
         this.isLoading.set(true);
-        this.cdr.detectChanges();
         
         return this.productService.getProducts(filters).pipe(
           catchError((error: any) => {
             console.error('API Error:', error);
-            this.snackBar.open('Failed to load products.', 'Close', { duration: 3000 });
+            this.notification.error('Failed to load products.');
             return of({ Data: [] } as any); 
           })
         );
@@ -232,7 +227,6 @@ export class ProductListComponent implements OnInit {
         }));
 
         this.isLoading.set(false);
-        this.cdr.detectChanges(); 
       }
     });
   }
@@ -243,20 +237,14 @@ export class ProductListComponent implements OnInit {
 
   onImageError(event: Event): void {
     const imgElement = event.target as HTMLImageElement;
-    imgElement.src = 'assets/images/food-placeholder.jpg'; 
+    imgElement.src = 'assets/images/placeholder.jpg'; 
   }
 
   addToCart(productId: number): void {
     const payload = { ProductId: productId, Quantity: 1 };
     this.cartService.addToCart(payload).subscribe({
-      next: () => {
-        this.snackBar.open('Item added to cart!', 'View Cart', { 
-          duration: 3000, horizontalPosition: 'end', verticalPosition: 'bottom', panelClass: ['success-snackbar'] 
-        });
-      },
       error: (err: any) => {
         console.error('Cart Error:', err);
-        this.snackBar.open('Could not add item to cart.', 'Close', { duration: 4000 });
       }
     });
   }

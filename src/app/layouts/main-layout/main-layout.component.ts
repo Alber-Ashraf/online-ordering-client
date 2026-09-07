@@ -6,7 +6,6 @@ import { FooterComponent } from '../footer/footer.component';
 
 @Component({
   selector: 'app-main-layout',
-  standalone: true,
   imports: [RouterModule, HeaderComponent, FooterComponent],
   template: `
     <app-header></app-header>

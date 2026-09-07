@@ -1,22 +1,23 @@
-import { Component, OnInit, inject, signal, ChangeDetectorRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { TranslateModule } from '@ngx-translate/core';
 
 import { CategoryService } from '../../core/services/category.service';
 import { ProductService } from '../../core/services/product.service';
 import { CartService } from '../../core/services/cart.service';
-import { TranslateModule } from '@ngx-translate/core';
+import { NotificationService } from '../../core/services/notification.service';
+import { CategoryDto } from '../../models/category.model';
+import { ProductDto } from '../../models/product.model';
 
 @Component({
   selector: 'app-home',
-  standalone: true,
   imports: [
-    CommonModule, RouterModule, TranslateModule, 
+    DecimalPipe, RouterModule, TranslateModule, 
     MatCardModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule
   ],
   template: `
@@ -129,14 +130,13 @@ export class HomeComponent implements OnInit {
   private categoryService = inject(CategoryService);
   private productService = inject(ProductService);
   private cartService = inject(CartService);
-  private snackBar = inject(MatSnackBar);
-  private cdr = inject(ChangeDetectorRef);
+  private notification = inject(NotificationService);
   
   public isLoading = signal(true); 
   public isLoadingProducts = signal(true); 
   
-  public categories: any[] = [];
-  public groupedProducts: { categoryName: string, products: any[] }[] = [];
+  public categories: CategoryDto[] = [];
+  public groupedProducts: { categoryName: string, products: ProductDto[] }[] = [];
 
   ngOnInit(): void {
     this.loadCategories();
@@ -146,14 +146,12 @@ export class HomeComponent implements OnInit {
   private loadCategories(): void {
     this.categoryService.getAllCategories().subscribe({
       next: (response) => {
-        this.categories = response?.Data?.filter((c: any) => c.IsActive) || [];
+        this.categories = response?.Data?.filter((c: CategoryDto) => c.IsActive) || [];
         this.isLoading.set(false);
-        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error("Home Page Categories Error:", err);
         this.isLoading.set(false);
-        this.cdr.detectChanges();
       }
     });
   }
@@ -163,57 +161,38 @@ export class HomeComponent implements OnInit {
       next: (response) => {
         const allProducts = response?.Data || [];
 
-        // Safe grouping logic
-        const groupedMap = allProducts.reduce((acc: any, product: any) => {
-          // If product is inactive, skip it entirely
+        const groupedMap = allProducts.reduce((acc: Record<string, ProductDto[]>, product: ProductDto) => {
           if (!product.IsActive) return acc;
-
-          // Safely grab the category name, fallback if null/undefined
           const catName = product.CategoryName || 'Other Delicious Items'; 
-          
-          if (!acc[catName]) {
-            acc[catName] = [];
-          }
+          if (!acc[catName]) acc[catName] = [];
           acc[catName].push(product);
           return acc;
         }, {});
 
-        // Convert the map object to an array for Angular @for loop
         this.groupedProducts = Object.keys(groupedMap).map(key => ({
           categoryName: key,
           products: groupedMap[key] 
         }));
 
         this.isLoadingProducts.set(false);
-        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error("Home Page Products Error:", err);
         this.isLoadingProducts.set(false);
-        this.cdr.detectChanges();
       }
     });
   }
 
   onImageError(event: Event): void {
     const imgElement = event.target as HTMLImageElement;
-    imgElement.src = 'assets/images/placeholder.jpg'; // Ensure this matches your actual placeholder file name
+    imgElement.src = 'assets/images/placeholder.jpg';
   }
 
   addToCart(productId: number): void {
     const payload = { ProductId: productId, Quantity: 1 };
     this.cartService.addToCart(payload).subscribe({
-      next: () => {
-        this.snackBar.open('Item added to cart!', 'View Cart', { 
-          duration: 3000,
-          horizontalPosition: 'end',
-          verticalPosition: 'bottom',
-          panelClass: ['success-snackbar']
-        });
-      },
       error: (err: any) => {
         console.error('Cart Error:', err);
-        this.snackBar.open('Could not add item to cart.', 'Close', { duration: 4000 });
       }
     });
   }

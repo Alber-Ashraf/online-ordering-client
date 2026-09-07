@@ -1,5 +1,4 @@
-import { Component, Input, OnInit, inject, signal, ChangeDetectorRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, Input, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
@@ -7,16 +6,15 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatInputModule } from '@angular/material/input';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatSnackBar } from '@angular/material/snack-bar';
 
 import { ProductService } from '../../../core/services/product.service';
+import { NotificationService } from '../../../core/services/notification.service';
 import { ProductImageDto } from '../../../models/product.model';
 
 @Component({
   selector: 'app-product-images',
-  standalone: true,
   imports: [
-    CommonModule, ReactiveFormsModule, 
+    ReactiveFormsModule, 
     MatCardModule, MatButtonModule, MatIconModule, 
     MatProgressSpinnerModule, MatInputModule, MatCheckboxModule
   ],
@@ -90,8 +88,7 @@ export class ProductImagesComponent implements OnInit {
 
   private productService = inject(ProductService);
   private fb = inject(FormBuilder);
-  private snackBar = inject(MatSnackBar);
-  private cdr = inject(ChangeDetectorRef);
+  private notification = inject(NotificationService);
 
   isLoading = signal(true);
   isProcessing = signal(false);
@@ -114,12 +111,10 @@ export class ProductImagesComponent implements OnInit {
       next: (res) => {
         this.images = res.Data || [];
         this.isLoading.set(false);
-        this.cdr.detectChanges();
       },
       error: () => {
         this.isLoading.set(false);
-        this.snackBar.open('Failed to load images', 'Close', { duration: 3000 });
-        this.cdr.detectChanges();
+        this.notification.error('Failed to load images');
       }
     });
   }
@@ -136,15 +131,14 @@ export class ProductImagesComponent implements OnInit {
 
     this.productService.addProductImage(this.productId, payload).subscribe({
       next: () => {
-        this.snackBar.open('Image added successfully!', 'Close', { duration: 2000 });
-        this.imageForm.reset({ IsPrimary: false }); // Reset form
-        this.loadImages(); // Refresh the grid
+        this.notification.success('Image added successfully!');
+        this.imageForm.reset({ IsPrimary: false });
+        this.loadImages();
         this.isProcessing.set(false);
       },
       error: () => {
-        this.snackBar.open('Failed to add image', 'Close', { duration: 3000 });
+        this.notification.error('Failed to add image');
         this.isProcessing.set(false);
-        this.cdr.detectChanges();
       }
     });
   }
@@ -153,14 +147,13 @@ export class ProductImagesComponent implements OnInit {
     this.isProcessing.set(true);
     this.productService.setPrimaryImage(this.productId, imageId).subscribe({
       next: () => {
-        this.snackBar.open('Primary image updated!', 'Close', { duration: 2000 });
-        this.loadImages(); // Refresh to show new primary badge
+        this.notification.success('Primary image updated!');
+        this.loadImages();
         this.isProcessing.set(false);
       },
       error: () => {
-        this.snackBar.open('Failed to update primary image', 'Close', { duration: 3000 });
+        this.notification.error('Failed to update primary image');
         this.isProcessing.set(false);
-        this.cdr.detectChanges();
       }
     });
   }
@@ -171,14 +164,13 @@ export class ProductImagesComponent implements OnInit {
     this.isProcessing.set(true);
     this.productService.deleteProductImage(this.productId, imageId).subscribe({
       next: () => {
-        this.snackBar.open('Image deleted!', 'Close', { duration: 2000 });
-        this.loadImages(); // Refresh the grid
+        this.notification.success('Image deleted!');
+        this.loadImages();
         this.isProcessing.set(false);
       },
       error: () => {
-        this.snackBar.open('Failed to delete image', 'Close', { duration: 3000 });
+        this.notification.error('Failed to delete image');
         this.isProcessing.set(false);
-        this.cdr.detectChanges();
       }
     });
   }

@@ -13,7 +13,6 @@ import { CategoryDialogComponent } from '../category-dialog/category-dialog.comp
 
 @Component({
   selector: 'app-category-list',
-  standalone: true,
   imports: [CommonModule, MatTableModule, MatButtonModule, MatIconModule, MatCardModule, MatDialogModule, MatProgressSpinnerModule],
   templateUrl: './category-list.component.html',
   styleUrls: ['./category-list.component.scss']
@@ -54,7 +53,7 @@ export class CategoryListComponent implements OnInit {
 
 onImageError(event: Event): void {
       const imgElement = event.target as HTMLImageElement;
-      imgElement.src = 'assets/images/food-placeholder.jpg'; 
+      imgElement.src = 'assets/images/placeholder.jpg'; 
     }
 
   deleteCategory(id: number, name: string): void {
